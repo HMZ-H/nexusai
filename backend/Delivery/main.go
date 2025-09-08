@@ -24,11 +24,17 @@ func main() {
 	mongoURI := os.Getenv("MONGODB_URI")
 	if mongoURI == "" {
 		mongoURI = "mongodb://localhost:27017"
-		log.Println("Using default MongoDB URI:", mongoURI)
+		log.Println("Using default MongoDB URI")
+	}
+
+	// Get MongoDB database name from environment
+	mongoDBName := os.Getenv("MONGODB_DBNAME")
+	if mongoDBName == "" {
+		mongoDBName = "nextstep_ai"
 	}
 
 	// Setup DB + AI
-	db := infrastructure.ConnectDB(mongoURI)
+	db := infrastructure.ConnectDB(mongoURI, mongoDBName)
 	chatRepo := repositories.NewChatRepository(db)
 	userRepo := repositories.NewUserRepository(db)
 	aiService := infrastructure.NewOpenAIService()
@@ -47,7 +53,8 @@ func main() {
 	}
 
 	log.Printf("🚀 NextStep AI running on :%s", port)
-	log.Printf("📊 MongoDB URI: %s", mongoURI)
+	// Avoid logging full URI with credentials
+	log.Printf("📊 MongoDB connected to database: %s", mongoDBName)
 	log.Printf("🤖 OpenAI API: %s", os.Getenv("OPENAI_API_KEY")[:10]+"...")
 	log.Fatal(http.ListenAndServe(":"+port, router))
 }

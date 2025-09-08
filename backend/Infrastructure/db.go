@@ -9,7 +9,9 @@ import (
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
-func ConnectDB(uri string) *mongo.Database {
+// ConnectDB connects to MongoDB using the provided URI and database name.
+// If dbName is empty, it defaults to "nextstep_ai".
+func ConnectDB(uri string, dbName string) *mongo.Database {
 	client, err := mongo.NewClient(options.Client().ApplyURI(uri))
 	if err != nil {
 		log.Fatal(err)
@@ -20,5 +22,8 @@ func ConnectDB(uri string) *mongo.Database {
 	if err != nil {
 		log.Fatal(err)
 	}
-	return client.Database("nextstep_ai")
+	if dbName == "" {
+		dbName = "nextstep_ai"
+	}
+	return client.Database(dbName)
 }
